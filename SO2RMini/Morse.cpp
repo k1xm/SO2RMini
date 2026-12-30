@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Paul Young, K1XM
+// SPDX-License-Identifier: BSD-3-Clause
+// See LICENSE for terms.
+#include "Morse.h"
+#include <avr/pgmspace.h>
+// LSB first: zero dit, one dah, final one is the sentinel.
+static const uint8_t table[] PROGMEM = {
+    0xf0,0x2c,0x52,0xf4,0xc8,0xf4,0x1c,0x5e,0x2d,0x6d,0x1a,0x2a,0x73,0x61,0x6a,0x29,
+    0x3f,0x3e,0x3c,0x38,0x30,0x20,0x21,0x23,0x27,0x2f,0x2d,0x1a,0x2a,0x31,0x68,0x4c,
+    0x56,0x06,0x11,0x15,0x09,0x02,0x14,0x0b,0x10,0x04,0x1e,0x0d,0x12,0x07,0x05,0x0f,
+    0x16,0x1b,0x0a,0x08,0x03,0x0c,0x18,0x0e,0x19,0x1d,0x13,0x68,0x24,0x22,0x65,0x6c,0x17
+};
+uint8_t MorseLookup(uint8_t value)
+{
+    if (value >= 'a' && value <= 'z')
+    {
+        value -= 32;
+    }
+    if (value == '|')
+    {
+        return 0xf1;
+    }
+    return value >= 32 && value <= 96 ? pgm_read_byte(table + value - 32) : 0;
+}
+
+// Reverse lookup is foreground only. Prefer historical Winkey aliases.
+uint8_t MorseDecode(uint8_t pattern)
+{
+    if (pattern == 1) { return ' '; }
+    if (pattern == MorseLookup(':')) { return ':'; }
+    if (pattern == MorseLookup(';')) { return ';'; }
+    if (pattern == MorseLookup('>')) { return '>'; }
+    for (uint8_t c = 33; c <= 96; ++c)
+    {
+        if (MorseLookup(c) == pattern) { return c; }
+    }
+    return 0;
+}

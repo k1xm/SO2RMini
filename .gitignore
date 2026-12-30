@@ -1,0 +1,17 @@
+# Local build output (release images are distributed separately)
+/build/
+/dist/
+*.elf
+*.eep
+*.hex
+*.map
+*.o
+*.obj
+*.lst
+*.d
+# Local editor/OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*.docx
